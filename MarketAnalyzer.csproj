@@ -64,4 +64,11 @@
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.8" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="Core\Helpers\" />
+	  <Folder Include="Core\ML\" />
+	  <Folder Include="Core\ViewsModels\" />
+	  <Folder Include="Core\Views\" />
+	</ItemGroup>
+
 </Project>
