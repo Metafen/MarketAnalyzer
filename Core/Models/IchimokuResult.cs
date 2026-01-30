@@ -1,18 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace MarketAnalyzer.Core.Models
+﻿namespace MarketAnalyzer.Core.Models
 {
-    internal class IchimokuResult
+    public class IchimokuResult
     {
-        public double Tenkan { get; set; }
-        public double Kijun { get; set; }
-        public double SenkouSpanA { get; set; }
-        public double SenkouSpanB { get; set; }
-        public double ChikouSpan { get; set; }
-        public string Trend = "String"; //{ get; set; }
+        public List<double?> TenkanSen { get; set; } = new();
+        public List<double?> KijunSen { get; set; } = new();
+        public List<double?> SenkouSpanA { get; set; } = new();
+        public List<double?> SenkouSpanB { get; set; } = new();
+        public string OverallTrend { get; set; } = "Neutralny";
     }
 }

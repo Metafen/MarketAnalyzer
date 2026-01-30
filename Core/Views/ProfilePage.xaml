@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MarketAnalyzer.Core.Views.ProfilePage"
+             Title="ProfilePage">
+    <VerticalStackLayout Padding="20" Spacing="15">
+        <Grid RowDefinitions="Auto, Auto, *, Auto" Padding="10" RowSpacing="10">
+
+            <Frame Grid.Row="0" BackgroundColor="#1D1032" BorderColor="#722ED1" CornerRadius="10">
+                <VerticalStackLayout>
+                    <Label x:Name="PriceLabel" Text="Aktualna cena: ---" TextColor="White" FontAttributes="Bold" FontSize="18"/>
+                    <Label x:Name="TrendLabel" Text="Trend: Oczekiwanie" TextColor="#722ED1" FontSize="14"/>
+                    <Label x:Name="PredictLabel" Text="Predykcja: Oczekiwanie" TextColor="Aqua" FontSize="15"/>
+                    <Button Text="ODŚWIEŻ" Clicked="OnRefreshClicked" BackgroundColor="#722ED1" VerticalOptions="Center"/>
+                    <Button Text="Prediction" Clicked="CalcPrediction" BackgroundColor="#722ED1" VerticalOptions="Center"/>
+
+                </VerticalStackLayout>
+            </Frame>
+
+            <ScrollView Grid.Row="3" Orientation="Vertical">
+                <VerticalStackLayout Spacing="10" Padding="5">
+
+                    <Button Text="Zasil Bazę (100k)" Clicked="OnPrepareDataClicked" BackgroundColor="#434343" FontSize="10"/>
+                    <Button Text="Pobierz Historię" Clicked="DownloadHistory" BackgroundColor="#434343" FontSize="10"/>
+                    <Button Text="Sprawdź Rekordy" Clicked="CheckRecords" BackgroundColor="#434343" FontSize="10"/>
+                    <Button Text="WYCZYŚĆ BAZĘ" Clicked="ClearDatabase" BackgroundColor="#FE1716" FontSize="10"/>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </VerticalStackLayout>
+</ContentPage>

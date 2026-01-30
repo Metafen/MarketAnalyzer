@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MarketAnalyzer.Core.Views.AnalysisPage"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui">
+
+    <Grid RowDefinitions="Auto, *, Auto" BackgroundColor="#0F0C1D">
+
+        <HorizontalStackLayout Grid.Row="0" HorizontalOptions="Center" Spacing="10" Padding="10">
+            <Button Text="BTC" Clicked="OnSymbolClicked" CommandParameter="BTCUSDC"/>
+            <Button Text="ETH" Clicked="OnSymbolClicked" CommandParameter="ETHUSDC"/>
+            <Button Text="SOL" Clicked="OnSymbolClicked" CommandParameter="SOLUSDC"/>
+        </HorizontalStackLayout>
+
+        <lvc:CartesianChart
+            x:Name="MainChart"
+            Grid.Row="1"
+            Series="{Binding Series}"
+            XAxes="{Binding XAxes}"
+            YAxes="{Binding YAxes}"
+            ZoomMode="X"
+            Margin="5" />
+    </Grid>
+</ContentPage>

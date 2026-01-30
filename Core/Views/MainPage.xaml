@@ -1,0 +1,103 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MarketAnalyzer.Core.ViewsModels"
+             x:Class="MarketAnalyzer.Core.Views.MainPage"
+             xmlns:models="clr-namespace:MarketAnalyzer.Core.Models"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
+             xmlns:skia="clr-namespace:SkiaSharp.Views.Maui.Controls;assembly=SkiaSharp.Views.Maui.Controls"
+             x:DataType="vm:MainViewModel"
+             BackgroundColor="#0F0C1D">
+    <ScrollView>
+        <VerticalStackLayout Padding="25" Spacing="25">
+            <Frame BackgroundColor="#1D1932"
+                   BorderColor="#332F4A" 
+                   CornerRadius="20" 
+                   Padding="15"
+                   HasShadow="False">
+                <VerticalStackLayout Spacing="0">
+                    <Label Text="SENTYMENT RYNKU"
+                           TextColor="#A09ABC"
+                           FontSize="12"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           Margin="0,0,0,10"/>
+                    <Grid HeightRequest="200" WidthRequest="200" HorizontalOptions="Center">
+                        <skia:SKCanvasView x:Name="canvasView"
+                                           PaintSurface="OnCanvasViewPaintSurface"
+                                           HeightRequest="200"
+                                           WidthRequest="200" />
+                        <VerticalStackLayout VerticalOptions="Center"
+                                             HorizontalOptions="Center"
+                                             TranslationY="30">
+                            <Label Text="{Binding FgStatus}"
+                                   TextColor="{Binding StatusColor}"
+                                   FontSize="14" 
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                        </Grid>
+                    <Grid ColumnDefinitions="*, *, *" Margin="0,10,0,5">
+                        <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center">
+                            <Label Text="WCZORAJ" TextColor="#A09ABC" FontSize="10" HorizontalOptions="Center"/>
+                            <Label Text="{Binding FgYesterday}" TextColor="#FFFFFF" FontSize="16" FontAttributes="Bold" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
+                            <Label Text="TYDZIEŃ" TextColor="#A09ABC" FontSize="10" HorizontalOptions="Center"/>
+                            <Label Text="{Binding FgLastWeek}" TextColor="#FFFFFF" FontSize="16" FontAttributes="Bold" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center">
+                            <Label Text="MIESIĄC" TextColor="#A09ABC" FontSize="10" HorizontalOptions="Center"/>
+                            <Label Text="{Binding FgMonth}" TextColor="#FFFFFF" FontSize="16" FontAttributes="Bold" HorizontalOptions="Center"/>
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Label Text="OBSERWOWANE WALUTY" FontSize="14" TextColor="#A09ABC" FontAttributes="Bold" Margin="5,0"/>
+
+            <CollectionView ItemsSource="{Binding CryptoPrices}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:CryptoSummary">
+                        <Frame BackgroundColor="#1D1932"
+                               BorderColor="#332F4A" 
+                               Margin="0,10,0,0" 
+                               Padding="25"
+                               HasShadow="False"
+                               CornerRadius="12">
+                            <Grid ColumnDefinitions="45, *, Auto">
+                                <Ellipse WidthRequest="35" HeightRequest="35" Fill="#0F0C1D"/>
+                                
+                                <Image Source="{Binding IconUrl}" 
+                                       WidthRequest="25" 
+                                       HeightRequest="25" 
+                                       VerticalOptions="Center" 
+                                       HorizontalOptions="Center"
+                                       Grid.Column="0"/>
+                                
+                                <Label Text="{Binding Symbol}"
+                                       TextColor="#FFFFFF" 
+                                       FontAttributes="Bold" 
+                                       VerticalOptions="Center"
+                                       Margin="10,0,0,0"
+                                       Grid.Column="1"/>
+
+                                <VerticalStackLayout Grid.Column="2" HorizontalOptions="End">
+                                    <Label Text="{Binding Price, StringFormat='{0:N2} $'}"
+                                           TextColor="#FFFFFF" 
+                                           FontAttributes="Bold"
+                                           HorizontalOptions="End"/>
+                                    <Label Text="{Binding PercentChange, StringFormat='{0:F2}%'}" 
+                                           TextColor="{Binding ChangeColor}" 
+                                           FontSize="12"
+                                           FontAttributes="Bold"
+                                           HorizontalOptions="End"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

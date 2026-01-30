@@ -3,12 +3,22 @@
     x:Class="MarketAnalyzer.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:MarketAnalyzer"
-    Title="MarketAnalyzer">
+    xmlns:views="clr-namespace:MarketAnalyzer.Core.Views"
+    Title="MarketAnalyzer"
+    Shell.TabBarIsVisible="True">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
-
+    <TabBar Shell.TabBarTitleColor="Transparent" Shell.TabBarUnselectedColor="Gray">
+        <Tab Icon="home.png">
+            <ShellContent ContentTemplate="{DataTemplate views:MainPage}" />
+        </Tab>
+        <Tab Icon="candlestick_chart.png">
+            <ShellContent ContentTemplate="{DataTemplate views:AnalysisPage}" />
+        </Tab>
+        <Tab Icon="finance_mode.png">
+            <ShellContent ContentTemplate="{DataTemplate views:TradePage}" />
+        </Tab>
+        <Tab Icon="settings.png">
+            <ShellContent ContentTemplate="{DataTemplate views:ProfilePage}" />
+        </Tab>
+    </TabBar>
 </Shell>
