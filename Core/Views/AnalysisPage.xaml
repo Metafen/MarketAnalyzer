@@ -1,24 +1,73 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
+             xmlns:models="clr-namespace:MarketAnalyzer.Core.Models"
              x:Class="MarketAnalyzer.Core.Views.AnalysisPage"
-             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui">
+             BackgroundColor="#0F0C1D">
 
-    <Grid RowDefinitions="Auto, *, Auto" BackgroundColor="#0F0C1D">
+    <Grid RowDefinitions="Auto, *, Auto, Auto">
 
-        <HorizontalStackLayout Grid.Row="0" HorizontalOptions="Center" Spacing="10" Padding="10">
-            <Button Text="BTC" Clicked="OnSymbolClicked" CommandParameter="BTCUSDC"/>
-            <Button Text="ETH" Clicked="OnSymbolClicked" CommandParameter="ETHUSDC"/>
-            <Button Text="SOL" Clicked="OnSymbolClicked" CommandParameter="SOLUSDC"/>
+        <HorizontalStackLayout Grid.Row="0" HorizontalOptions="Center" Spacing="10" VerticalOptions="Center">
+            <Button Text="BTC" Command="{Binding RunAnalysisCommand}" CommandParameter="BTCUSDC" WidthRequest="80"/>
+            <Button Text="ETH" Command="{Binding RunAnalysisCommand}" CommandParameter="ETHUSDC" WidthRequest="80"/>
+            <Button Text="SOL" Command="{Binding RunAnalysisCommand}" CommandParameter="SOLUSDC" WidthRequest="80"/>
         </HorizontalStackLayout>
 
         <lvc:CartesianChart
-            x:Name="MainChart"
             Grid.Row="1"
             Series="{Binding Series}"
             XAxes="{Binding XAxes}"
             YAxes="{Binding YAxes}"
             ZoomMode="X"
+            TooltipPosition="Hidden"
             Margin="5" />
+
+        <HorizontalStackLayout Grid.Row="2" HorizontalOptions="Center" Spacing="10" VerticalOptions="Center">
+            <Button Text="1H" Command="{Binding ChangeIntervalCommand}" CommandParameter="1h" WidthRequest="80"/>
+            <Button Text="4H" Command="{Binding ChangeIntervalCommand}" CommandParameter="4h" WidthRequest="80"/>
+            <Button Text="1D" Command="{Binding ChangeIntervalCommand}" CommandParameter="1d" WidthRequest="80"/>
+        </HorizontalStackLayout>
+        
+        <StackLayout Grid.Row="3" Padding="15" BackgroundColor="#1A1633">
+            <Label Text="Analiza Predykcyjna " 
+                   TextColor="White" FontAttributes="Bold" FontSize="18" Margin="0,0,0,10" HorizontalOptions="Center"/>
+            <Label Text="{Binding PropabilityText}" 
+                   TextColor="White"
+                   FontSize="12" FontAttributes="Bold" HorizontalOptions="Center"/>
+
+            <CollectionView ItemsSource="{Binding DetailedPredictions}" HeightRequest="150">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="15"/>
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:PredictionResult">
+                        <Border WidthRequest="180" BackgroundColor="#252042" Stroke="#3D366B" StrokeShape="10" Padding="10">
+                            <VerticalStackLayout Spacing="5" VerticalOptions="Center">
+                                <Label Text="{Binding StepName}" TextColor="#A098CF" FontSize="12" HorizontalOptions="Center"/>
+
+                                <Label Text="{Binding PredictionText}" 
+                                       TextColor="{Binding ConfidenceColor}"
+                                       FontSize="16" FontAttributes="Bold" HorizontalOptions="Center"/>
+
+                                <Label Text="{Binding Confidence, StringFormat='Pewność: {0:P0}'}" 
+                                       TextColor="Gray" FontSize="11" HorizontalOptions="Center"/>
+
+                                <Label Text="{Binding Strength, StringFormat='Siła: {0}'}" 
+                                       TextColor="#A098CF" FontSize="10" HorizontalOptions="Center"/>
+
+                                <ProgressBar Progress="{Binding Confidence}"
+                                             ProgressColor="{Binding ConfidenceColor}"
+                                             HeightRequest="4"
+                                             VerticalOptions="End"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </StackLayout>
+
+        <ActivityIndicator Grid.Row="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           Color="Cyan" VerticalOptions="Center" HorizontalOptions="Center" Scale="2"/>
     </Grid>
 </ContentPage>

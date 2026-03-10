@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace MarketAnalyzer.Core.Services
 {
-    class StorageService
+    public class StorageService
     {
         public async Task SaveSecureData(string key, string value)
         {

@@ -16,8 +16,8 @@ namespace MarketAnalyzer.Core.Services
             string response = await _http.GetStringAsync(Constants.FearAndGreedUrl + "?limit=31");
             using JsonDocument doc = JsonDocument.Parse(response);
 
-            var history = new List<(string Value, string Status)>();
-            var dataArray = doc.RootElement.GetProperty("data");
+            List<(string Value, string Status)> history = new List<(string Value, string Status)>();
+            JsonElement dataArray = doc.RootElement.GetProperty("data");
 
             foreach (JsonElement element in dataArray.EnumerateArray())
             {

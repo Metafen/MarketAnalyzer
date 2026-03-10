@@ -6,22 +6,22 @@ namespace MarketAnalyzer.Core.Services
     {
         private decimal CalculateMidPrice(List<HistoricalQuote> candles)
         {
-            var highestHigh = candles.Max(c => c.High);
-            var lowestLow = candles.Min(c => c.Low);
+            decimal highestHigh = candles.Max(c => c.High);
+            decimal lowestLow = candles.Min(c => c.Low);
 
             return (highestHigh + lowestLow) / 2;
         }
         public IchimokuResult AnalyzeForChart(List<HistoricalQuote> candles)
         {
-            var result = new IchimokuResult();
+            IchimokuResult result = new IchimokuResult();
             if (candles.Count < 52) return result;
 
             for (int i = 0; i < candles.Count; i++)
             {
-                var t = i >= 8 ? (double?)CalculateMidPrice(candles.GetRange(i - 8, 9)) : null;
-                var k = i >= 25 ? (double?)CalculateMidPrice(candles.GetRange(i - 25, 26)) : null;
-                var sB = i >= 51 ? (double?)CalculateMidPrice(candles.GetRange(i - 51, 52)) : null;
-                var sA = (t != null && k != null) ? (t + k) / 2 : null;
+                double? t = i >= 8 ? (double?)CalculateMidPrice(candles.GetRange(i - 8, 9)) : null;
+                double? k = i >= 25 ? (double?)CalculateMidPrice(candles.GetRange(i - 25, 26)) : null;
+                double? sB = i >= 51 ? (double?)CalculateMidPrice(candles.GetRange(i - 51, 52)) : null;
+                double? sA = (t != null && k != null) ? (t + k) / 2 : null;
 
                 result.TenkanSen.Add(t);
                 result.KijunSen.Add(k);
@@ -29,9 +29,9 @@ namespace MarketAnalyzer.Core.Services
                 result.SenkouSpanA.Add(sA);
             }
 
-            var lastPrice = (double)candles.Last().Close;
-            var lastA = result.SenkouSpanA.Last();
-            var lastB = result.SenkouSpanB.Last();
+            double lastPrice = (double)candles.Last().Close;
+            double? lastA = result.SenkouSpanA.Last();
+            double? lastB = result.SenkouSpanB.Last();
 
             if (lastPrice > lastA && lastPrice > lastB) result.OverallTrend = "Byczy";
             else if (lastPrice < lastA && lastPrice < lastB) result.OverallTrend = "Niedźwiedzi";
@@ -50,13 +50,13 @@ namespace MarketAnalyzer.Core.Services
         }
         public List<QuotePredictionData> CreateMLTrainingSet(List<HistoricalQuote> candles)
         {
-            var trainingSet = new List<QuotePredictionData>();
-            var ichi = AnalyzeForChart(candles);
+            List<QuotePredictionData> trainingSet = new List<QuotePredictionData>();
+            IchimokuResult ichi = AnalyzeForChart(candles);
 
             for(int i = 52; i < candles.Count - 5; i++)
             {
-                var currentPrice = (float)candles[i].Close;
-                var futurePrice = (float)candles[i + 5].Close;
+                float currentPrice = (float)candles[i].Close;
+                float futurePrice = (float)candles[i + 5].Close;
                 bool isCrossed = false;
 
                 if (i > 0)
@@ -83,3 +83,4 @@ namespace MarketAnalyzer.Core.Services
         }
     }
 }
+ 

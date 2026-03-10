@@ -24,12 +24,11 @@ namespace MarketAnalyzer.Core.ViewsModels
 
         public MainViewModel(BinanceService binance, SentimentService sentiment)
         {
+            Debug.WriteLine(">>>> MainViewModel stworzony!");
             _binance = binance;
             _sentiment = sentiment;
 
-            _ = RefreshDashboardAsync();
-
-            Task.Run(async () => await RefreshDashboardAsync());
+            MainThread.BeginInvokeOnMainThread(async () => await RefreshDashboardAsync());
 
             IDispatcherTimer timer = Application.Current.Dispatcher.CreateTimer();
             timer.Interval = TimeSpan.FromSeconds(30);
@@ -45,10 +44,12 @@ namespace MarketAnalyzer.Core.ViewsModels
 
             try
             {
+                Debug.WriteLine(">>>> Pobieram sentyment...");
                 var sentiment = await _sentiment.GetSentimentHistory();
 
                 if (sentiment != null && sentiment.Count >= 31)
                 {
+                    Debug.WriteLine(">>>> Sentyment pobrany poprawnie!");
                     FgNow = sentiment[0].Value;
                     FgStatus = sentiment[0].Status;
 
@@ -94,25 +95,25 @@ namespace MarketAnalyzer.Core.ViewsModels
 
         public async Task LoadPrices()
         {
-            var symbols = new[] { "BTCUSDC", "ETHUSDC", "SOLUSDC" };
+            string[] symbols = new[] { "BTCUSDC", "ETHUSDC", "SOLUSDC" };
 
             foreach (var s in symbols)
             {
                 try
                 {
-                    var data = await _binance.GetBinanceData(s, "1h", 25);
+                    List<HistoricalQuote> data = await _binance.GetBinanceData(s, "1h", 25);
 
                     if (data != null && data.Count >= 25)
                     {
-                        var currentPrice = (double)data.Last().Close;
-                        var oldPrice = (double)data.First().Close;
+                        double currentPrice = (double)data.Last().Close;
+                        double oldPrice = (double)data.First().Close;
                         double change24h = ((currentPrice - oldPrice) / oldPrice) * 100;
 
                         string cleanSymbol = s.Replace("USDC", "");
 
                         MainThread.BeginInvokeOnMainThread(() =>
                         {
-                            var existing = CryptoPrices.FirstOrDefault(x => x.Symbol == cleanSymbol);
+                            CryptoSummary existing = CryptoPrices.FirstOrDefault(x => x.Symbol == cleanSymbol);
                             if (existing != null)
                             {
                                 existing.Price = currentPrice;

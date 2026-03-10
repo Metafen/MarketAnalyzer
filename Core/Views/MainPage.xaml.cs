@@ -1,6 +1,7 @@
 ﻿using SkiaSharp;
 using SkiaSharp.Views.Maui;
 using MarketAnalyzer.Core.ViewsModels;
+using System.Diagnostics;
 
 namespace MarketAnalyzer.Core.Views
 {
@@ -8,6 +9,7 @@ namespace MarketAnalyzer.Core.Views
     {
         public MainPage(MainViewModel vm)
         {
+            Debug.WriteLine($"BindingContext ustawiony na: {vm.GetType().Name}");
             InitializeComponent();
             BindingContext = vm;
 
@@ -28,7 +30,7 @@ namespace MarketAnalyzer.Core.Views
             SKCanvas canvas = e.Surface.Canvas;
             canvas.Clear(SKColor.Parse("#1D1932"));
 
-            var vm = BindingContext as MainViewModel;
+            MainViewModel vm = BindingContext as MainViewModel;
             if (vm == null) return;
 
             SKColor dynamicColor = vm.StatusColor.ToSKColor();

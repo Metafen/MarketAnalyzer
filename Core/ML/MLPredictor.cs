@@ -4,7 +4,7 @@ using Microsoft.ML.Data;
 
 namespace MarketAnalyzer.Core.ML
 {
-    internal class MLPredictor
+    public class MLPredictor
     {
         private MLContext _mlContext;
         private ITransformer _model;
@@ -29,14 +29,30 @@ namespace MarketAnalyzer.Core.ML
             _model = pipeline.Fit(dataView);
         }
 
-        public bool Predict(QuotePredictionData input)
+        public PredictionResult Predict(QuotePredictionData input)
         {
-            if (_model == null) return false;
+            if (_model == null)
+            {
+                System.Diagnostics.Debug.WriteLine("!!!! PRÓBA PREDYKCJI NA NIEWYTRENOWANYM MODELU !!!!");
+                return null;
+            }
 
-            var predictionEngine = _mlContext.Model.CreatePredictionEngine<QuotePredictionData, QuotePredictionResponse>(_model);
-            var result = predictionEngine.Predict(input);
+            PredictionEngine<QuotePredictionData, QuotePredictionResponse> predictionEngine = 
+                _mlContext.Model.CreatePredictionEngine<QuotePredictionData, QuotePredictionResponse>(_model);
+            QuotePredictionResponse result = predictionEngine.Predict(input);
 
-            return result.Prediction;
+            double probability = 1.0 / (1.0 + Math.Exp(-result.Score));
+
+            double finalConfidence = result.Prediction ? probability : (1.0 - probability);
+            
+            return new PredictionResult
+            {
+                IsUp = result.Prediction,
+                Probability = (float)finalConfidence,
+                RawProbability = (float)probability,
+                Strength = finalConfidence > 0.75 ? "Silny" : (finalConfidence > 0.6 ? "Umiarkowany" : "Słaby"),
+                ConfidenceColor = result.Prediction ? Colors.LimeGreen : Colors.OrangeRed
+            };
         }
 
         public class QuotePredictionResponse

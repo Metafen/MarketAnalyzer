@@ -1,22 +1,17 @@
 ﻿using MarketAnalyzer.Core.Models;
 using SQLite;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace MarketAnalyzer.Core.Services
 {
-    class DatabaseService
+    public class DatabaseService
     {
         private SQLiteAsyncConnection _db;
 
-        async Task Init()
+        private async Task Init()
         {
             if (_db is not null) return;
 
-            var dbPath = Path.Combine(FileSystem.AppDataDirectory, "MarketData.db3");
+            string dbPath = Path.Combine(FileSystem.AppDataDirectory, "MarketData.db3");
             _db = new SQLiteAsyncConnection(dbPath);
 
             await _db.CreateTableAsync<Models.HistoricalQuote>();
@@ -27,12 +22,22 @@ namespace MarketAnalyzer.Core.Services
 
             foreach (var quote in quotes)
             {
-                var existing = await _db.Table<Models.HistoricalQuote>()
-                    .Where(q => q.Time == quote.Time && q.Symbol == quote.Symbol && q.Interval == quote.Interval)
-                    .FirstOrDefaultAsync();
-                if (existing is null)
+                try
                 {
-                    await _db.InsertAllAsync(quotes);
+                    HistoricalQuote existing = await _db.Table<HistoricalQuote>()
+                        .Where(q => q.Time == quote.Time && q.Symbol == quote.Symbol && q.Interval == quote.Interval)
+                        .FirstOrDefaultAsync();
+
+                    if (existing != null)
+                    {
+                        await _db.DeleteAsync(existing);
+                    }
+
+                    await _db.InsertAsync(quote);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Błąd zapisu świecy: {ex.Message}");
                 }
             }
         }
@@ -56,6 +61,22 @@ namespace MarketAnalyzer.Core.Services
                 .Where(q => q.Symbol == symbol && q.Interval == interval)
                 .OrderBy(q => q.Time)
                 .ToListAsync();
+        }
+
+        public async Task<List<HistoricalQuote>> GetLastQuotes(string symbol, string interval, int limit)
+        {
+            await Init();
+            return await _db.Table<HistoricalQuote>()
+                .Where(q => q.Symbol == symbol && q.Interval == interval)
+                .OrderByDescending(q => q.Time)
+                .Take(limit)
+                .ToListAsync();
+        }
+
+        public async Task<List<HistoricalQuote>> GetAllQuotes()
+        {
+            await Init();
+            return await _db.Table<HistoricalQuote>().ToListAsync();
         }
     }
 }

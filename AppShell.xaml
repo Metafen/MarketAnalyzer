@@ -14,9 +14,6 @@
         <Tab Icon="candlestick_chart.png">
             <ShellContent ContentTemplate="{DataTemplate views:AnalysisPage}" />
         </Tab>
-        <Tab Icon="finance_mode.png">
-            <ShellContent ContentTemplate="{DataTemplate views:TradePage}" />
-        </Tab>
         <Tab Icon="settings.png">
             <ShellContent ContentTemplate="{DataTemplate views:ProfilePage}" />
         </Tab>

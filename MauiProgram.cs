@@ -1,10 +1,13 @@
-﻿using Microsoft.Extensions.Logging;
-using SkiaSharp.Views.Maui.Controls.Hosting;
-using LiveChartsCore.SkiaSharpView.Maui;
-using MarketAnalyzer.Core.Services;
+﻿using LiveChartsCore.SkiaSharpView.Maui;
 using MarketAnalyzer.Core.Helpers;
+using MarketAnalyzer.Core.ML;
+using MarketAnalyzer.Core.Services;
+using MarketAnalyzer.Core.Views;
 using MarketAnalyzer.Core.ViewsModels;
-using System.Reflection.Metadata;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using SkiaSharp.Views.Maui.Controls.Hosting;
+using System.Net.Http;
 
 namespace MarketAnalyzer
 {
@@ -13,25 +16,25 @@ namespace MarketAnalyzer
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
-            builder.Services.AddSingleton<BinanceService>(bs =>
-            {
-                HttpClient http = new HttpClient
-                { 
-                    BaseAddress = new Uri(Constants.BinanceBaseUrl)
-                };
-                return new BinanceService(http);
+
+            builder.Services.AddHttpClient<BinanceService>(client => {
+                client.BaseAddress = new Uri(Constants.BinanceBaseUrl);
             });
 
-            builder.Services.AddSingleton<SentimentService>(ss =>
-            {
-                HttpClient http = new HttpClient
-                {
-                    BaseAddress = new Uri(Constants.FearAndGreedUrl)
-                };
-                return new SentimentService(http);
+            builder.Services.AddHttpClient<SentimentService>(client => {
+                client.BaseAddress = new Uri(Constants.FearAndGreedUrl);
             });
 
+            builder.Services.AddSingleton<DatabaseService>();
+            builder.Services.AddSingleton<MLPredictor>();
+            builder.Services.AddSingleton<IchimokuService>();
+
+            builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<MainViewModel>();
+            builder.Services.AddTransient<AnalysisPage>();
+            builder.Services.AddTransient<AnalysisViewModel>();
+            builder.Services.AddTransient<ProfilePage>();
+            builder.Services.AddTransient<SettingsViewModel>();
 
             builder
                 .UseMauiApp<App>()
